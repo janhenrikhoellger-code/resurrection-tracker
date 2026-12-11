@@ -1,0 +1,200 @@
+{
+  "note": "Erwartungen sind Hypothesen vom 11.12.2026, keine Wahrheit. 'accept' = Status, die als richtig gelten.",
+  "cases": [
+    {
+      "group": "A Auferstehung erwartet",
+      "symbol": "Punch",
+      "mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+      "accept": [
+        "RESURRECTED",
+        "COMEBACK"
+      ],
+      "why": "10 Monate alt, nach Punchs Tod am 11.12. +830 %"
+    },
+    {
+      "group": "A Auferstehung erwartet",
+      "symbol": "PENGUIN",
+      "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump",
+      "accept": [
+        "RESURRECTED",
+        "COMEBACK"
+      ],
+      "why": "Nietzschean Penguin, 10 Monate alt, +137 % in 24h"
+    },
+    {
+      "group": "A Auferstehung erwartet",
+      "symbol": "HARAMBE",
+      "mint": "3FHophVT9eMNd29JpaA3HSSx4ux5mXpLiMKAgD65pump",
+      "accept": [
+        "TWITCHING",
+        "BURIED",
+        "COMA",
+        "ALIVE",
+        "NEW"
+      ],
+      "why": "Revival-Versuch mit nur ca. 4k MC, darf NICHT als Auferstehung gefeiert werden (TWITCHING = neuer Status fuer genau diesen Fall)"
+    },
+    {
+      "group": "B alt, durchgehend gehandelt",
+      "symbol": "BONK",
+      "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "accept": [
+        "ALIVE"
+      ],
+      "why": "nie tot gewesen"
+    },
+    {
+      "group": "B alt, durchgehend gehandelt",
+      "symbol": "POPCAT",
+      "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+      "accept": [
+        "ALIVE",
+        "COMA"
+      ],
+      "why": "nie tot gewesen"
+    },
+    {
+      "group": "B alt, durchgehend gehandelt",
+      "symbol": "GOAT",
+      "mint": "CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump",
+      "accept": [
+        "ALIVE",
+        "COMA"
+      ],
+      "why": "nie tot gewesen"
+    },
+    {
+      "group": "B alt, durchgehend gehandelt",
+      "symbol": "Fartcoin",
+      "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+      "accept": [
+        "ALIVE"
+      ],
+      "why": "nie tot gewesen"
+    },
+    {
+      "group": "B alt, durchgehend gehandelt",
+      "symbol": "PNUT (Original)",
+      "mint": "2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump",
+      "accept": [
+        "ALIVE",
+        "COMA"
+      ],
+      "why": "Original, nicht der Relaunch"
+    },
+    {
+      "group": "B alt, durchgehend gehandelt",
+      "symbol": "USELESS",
+      "mint": "Dz9mQ9NzkBcCsuGPFJ3r1bS4wgqKMHBPiVuniW8Mbonk",
+      "accept": [
+        "ALIVE",
+        "COMA"
+      ],
+      "why": "1 Jahr alt, stabiler Handel"
+    },
+    {
+      "group": "B alt, durchgehend gehandelt",
+      "symbol": "VINE",
+      "mint": "6AJcP7wuLwmRYLBNbi825wgguaPsWzPBEHcHndpRpump",
+      "accept": [
+        "ALIVE",
+        "COMA"
+      ],
+      "why": "1 Jahr alt, ca. 143k Volumen"
+    },
+    {
+      "group": "B alt, durchgehend gehandelt",
+      "symbol": "chomik",
+      "mint": "EngayhhahJGPZ4mqbnDQtVRnhjjf1uoEmbpevBVFJdLM",
+      "accept": [
+        "RESURRECTED"
+      ],
+      "why": "Erwartung nach Pruefung der Tagesdaten korrigiert: Juni-Anfang Dez. meist unter 20 $/Tag, ab 7.12. Anstieg auf 45k-170k $/Tag. Urspruengliche Annahme ALIVE war falsch."
+    },
+    {
+      "group": "B alt, durchgehend gehandelt",
+      "symbol": "LMAO!",
+      "mint": "H74CYmXgMkYHYuSRsZt6RJb4NYp2u72Vw8BS5huApump",
+      "accept": [
+        "ALIVE",
+        "COMA"
+      ],
+      "why": "1 Jahr alt, ca. 83k Volumen"
+    },
+    {
+      "group": "C tot erwartet",
+      "symbol": "DEFENDERS",
+      "mint": "FszSFbR3nErL2k44UwJcfr6tDmhAkfTjBqKLemtdpump",
+      "accept": [
+        "BURIED"
+      ],
+      "why": "3 Monate alt, ca. 2k MC"
+    },
+    {
+      "group": "C tot erwartet",
+      "symbol": "AHA",
+      "mint": "57ZPuWcXqvrudLNiN8rzEWMUjGD1gxYy5TmecrGpump",
+      "accept": [
+        "BURIED"
+      ],
+      "why": "Charity-Coin, 3 Monate alt"
+    },
+    {
+      "group": "C tot erwartet",
+      "symbol": "HEART",
+      "mint": "F6WpXP9VEfg6L1EJhaQTncWCTYAn5dhRvC8KTTdtpump",
+      "accept": [
+        "BURIED"
+      ],
+      "why": "Charity-Coin, 3 Monate alt"
+    },
+    {
+      "group": "D neu, keine Auferstehung",
+      "symbol": "Punch-Kopie",
+      "mint": "DYxN4rtm6pdVpW523M2Pn9Ero3Rm6Wu3ciN49BcRpump",
+      "accept": [
+        "NEW",
+        "BURIED"
+      ],
+      "why": "Kopie von heute"
+    },
+    {
+      "group": "D neu, keine Auferstehung",
+      "symbol": "Justice for punch",
+      "mint": "7gMi7ypUFGjyEcydydprhKpMoP89xHxbQGMcoZfapump",
+      "accept": [
+        "NEW",
+        "BURIED"
+      ],
+      "why": "Kopie von heute"
+    },
+    {
+      "group": "D neu, keine Auferstehung",
+      "symbol": "Pnut-Relaunch",
+      "mint": "8tR4eGDXJP84bTuJsdmoSg96Fj22kXE7gY5KbHDHpump",
+      "accept": [
+        "NEW",
+        "BURIED"
+      ],
+      "why": "Relaunch ist ein neuer Coin, keine Auferstehung"
+    },
+    {
+      "group": "D neu, keine Auferstehung",
+      "symbol": "TWO",
+      "mint": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
+      "accept": [
+        "NEW"
+      ],
+      "why": "2 Tage alt"
+    },
+    {
+      "group": "D neu, keine Auferstehung",
+      "symbol": "MOONCAT",
+      "mint": "HrXVHg2C2ckdaKtVL9N1Ls8BjTi5v9gkV4XhXErcETCH",
+      "accept": [
+        "NEW"
+      ],
+      "why": "13 Stunden alt, Etchy-Launchpad (prueft Datenabdeckung)"
+    }
+  ]
+}

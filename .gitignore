@@ -1,0 +1,8 @@
+out/
+public/
+__pycache__/
+*.pyc
+cache/
+fixtures/cards/
+fixtures/cache/
+fixtures/testreport.*

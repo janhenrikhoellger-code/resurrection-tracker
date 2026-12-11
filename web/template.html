@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resurrection Tracker</title>
+<meta name="claude:search" content="A dark feed page that lists Solana memecoins which were dead for weeks and suddenly trade again, each shown as a shareable status card. Visitors scroll the feed of resurrections, comebacks and twitching coins, or paste a contract address to check whether a coin is alive, in a coma or buried. Looks like a night-time graveyard dashboard with large ticker cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1712;--band:#142019;--ink:#e8efe6;--mute:#9aa79d;--line:#243329;--res:#39ff88;--come:#ffd23f;--twitch:#c6ff4d}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+a{color:var(--ink)}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#1b2a21;color:var(--ink);padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--res);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:2}
+header b{font-family:"Space Grotesk",sans-serif;font-size:20px}
+header nav{display:flex;gap:18px;flex-wrap:wrap}
+header nav a{text-decoration:none;color:var(--mute)}
+header nav a:hover{color:var(--ink)}
+</style>
+<header>
+  <b>Resurrection Tracker</b>
+  <nav><a href="#feed">Feed</a><a href="#check">Check a coin</a><a href="#method">How it works</a></nav>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero p{color:var(--mute);max-width:46ch}
+.stats{display:flex;flex-wrap:wrap;gap:22px;margin:22px 0 8px}
+.stats div{display:flex;flex-direction:column}
+.stats strong{font:700 34px/1 "Space Grotesk",sans-serif}
+.stats span{color:var(--mute);font-size:14px}
+.note{font-size:13px;color:var(--mute)}
+.card svg{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+  <div class="wrap hero">
+    <div>
+      <h1>Dead memecoins that came back.</h1>
+      <p>Every day thousands of Solana coins die. A few of them start trading again weeks later. This feed finds them from on-chain volume, not from hype.</p>
+      <div class="stats" id="stats"></div>
+      <p class="note" id="asof"></p>
+    </div>
+    <div class="card" id="heroCard"></div>
+  </div>
+</section>
+
+<style>
+#feed{background:var(--band)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px;margin-top:22px}
+.item{display:flex;flex-direction:column;gap:10px}
+.item .meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--mute)}
+.item .meta a{color:var(--mute)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);text-decoration:none}
+h2{font-size:clamp(28px,3.4vw,40px)}
+.empty{color:var(--mute)}
+</style>
+<section class="band" id="feed">
+  <div class="wrap">
+    <h2>Latest from the graveyard</h2>
+    <p class="note" id="feedNote"></p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<style>
+.check{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:start}
+.check form{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.check input{flex:1 1 260px;min-height:48px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:#0b120e;color:var(--ink);padding:0 14px}
+.check button[type=submit]{background:var(--res);color:#07140c;border-color:var(--res);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:36px;font-size:14px;padding:0 12px}
+.why{color:var(--mute);font-size:15px;margin-top:12px}
+@media(max-width:820px){.check{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="check">
+  <div class="wrap check">
+    <div>
+      <h2>Is your bag dead?</h2>
+      <p>Paste a Solana contract address. You get its status and a card to post.</p>
+      <form id="form">
+        <label for="ca" class="note" style="flex-basis:100%">Contract address</label>
+        <input id="ca" autocomplete="off" spellcheck="false" placeholder="e.g. EngayhhahJGPZ4mqbnDQtVRnhjjf1uoEmbpevBVFJdLM">
+        <button type="submit">Check pulse</button>
+      </form>
+      <p class="note" id="mode"></p>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div>
+      <div class="card" id="result"></div>
+      <p class="why" id="why"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;margin-top:22px}
+.step{border-top:3px solid var(--line);padding-top:12px}
+.step h3{font-size:20px;margin-bottom:6px}
+.step p{margin:0;color:var(--mute);font-size:15px}
+</style>
+<section class="band" id="method">
+  <div class="wrap">
+    <h2>How a coin gets its status</h2>
+    <div class="steps">
+      <div class="step" style="border-color:var(--res)"><h3 style="color:var(--res)">Resurrected</h3><p>At least 30 days old and dead for at least 14 days: under $1K volume a day, single blips inside a quiet week ignored (7-day median). Now at least $10K in 24h, ten times its normal, with at least $5K liquidity.</p></div>
+      <div class="step" style="border-color:var(--come)"><h3 style="color:var(--come)">Comeback</h3><p>Old and weak, but not dead long enough (or never under $1K a day). Now at least $50K in 24h, twenty times its normal.</p></div>
+      <div class="step" style="border-color:var(--twitch)"><h3 style="color:var(--twitch)">It's twitching</h3><p>Dead before, some trading again, but not enough volume or liquidity to call it alive.</p></div>
+      <div class="step"><h3>Buried</h3><p>Under $1K in 24h and under $1K a day before. Coma: volume fell below a tenth of its 30-day high.</p></div>
+    </div>
+    <p class="note" style="margin-top:22px">Volume and liquidity come from GeckoTerminal. Free daily history reaches back about six months per pool, so a dead period that reaches the start of the known history gets a plus sign ("177+ days"). Most coins trade in several pools; the tracker loads the main ones, and cards say so when the dead period is not fully verified. Copies and relaunches younger than 30 days never count as resurrections. Coins that pump because of a real death or tragedy are left out of the feed by hand. Not financial advice.</p>
+  </div>
+</section>
+
+<style>
+footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+</style>
+<footer><div class="wrap">Data: GeckoTerminal · Resurrection Tracker (working title) · Not financial advice.</div></footer>
+
+<script>/*TRACKER_JS*/</script>
+<script>
+{
+  const DATA = "__DATA__";
+  const T = window.Tracker;
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const asOf = DATA.as_of ? new Date(DATA.as_of) : new Date();
+  const ORDER = { RESURRECTED: 0, COMEBACK: 1, TWITCHING: 2 };
+
+  // neueste Tage zuerst, innerhalb eines Tages Auferstehungen vor Comebacks, dann nach Volumen
+  const results = DATA.feed.map((d) => Object.assign(T.classify(T.snapshotFromJson(d)), { seen: new Date(d.as_of) }))
+    .filter((r) => r.status in ORDER)
+    .sort((a, b) => b.seen.toISOString().slice(0, 10).localeCompare(a.seen.toISOString().slice(0, 10)) || ORDER[a.status] - ORDER[b.status] || b.volume_24h - a.volume_24h);
+
+  const n = (s) => DATA.counts[s] || 0;
+  $("stats").innerHTML = [
+    [DATA.scanned, "coins checked"], [n("RESURRECTED"), "resurrected"], [n("COMEBACK"), "comebacks"], [n("BURIED"), "still buried"],
+  ].map(([v, l]) => `<div><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join("");
+  const fmt = (d) => d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+  const from = DATA.from ? new Date(DATA.from) : asOf;
+  $("asof").textContent = "Data from " + (asOf - from > 600000 ? fmt(from) + " to " + asOf.toLocaleTimeString("en-GB", { timeStyle: "short" }) : fmt(asOf)) +
+    (DATA.live ? "" : " · preview snapshot, not a live feed");
+
+  function shareText(r) {
+    const t = "$" + (r.symbol || "").toUpperCase();
+    if (r.status === "RESURRECTED") return `${t} came back from the dead: ${r.dead_streak_days}${r.dead_streak_capped ? "+" : ""} days without a pulse, ${T.usd(r.volume_24h)} volume in 24h.`;
+    if (r.status === "COMEBACK") return `${t} is making a comeback: ${T.usd(r.volume_24h)} volume in 24h, ${Math.round(r.multiple).toLocaleString("en-US")}x its old normal.`;
+    if (r.status === "TWITCHING") return `${t} is twitching after ${r.dead_streak_days} days dead. Not alive yet.`;
+    return `${t}: ${r.status.toLowerCase()}.`;
+  }
+  const xLink = (r) => "https://x.com/intent/post?text=" + encodeURIComponent(shareText(r));
+  const gtLink = (r) => "https://www.geckoterminal.com/solana/tokens/" + encodeURIComponent(r.mint);
+
+  $("heroCard").innerHTML = results.length ? T.renderCard(results[0], "RESURRECTION TRACKER", results[0].seen) : "";
+  $("feedNote").textContent = results.length ? `${results.length} coins caught${DATA.live ? " in the last 14 days" : ""}${DATA.muted ? `, ${DATA.muted} left out by hand` : ""}. Newest first.` : "";
+  $("grid").innerHTML = results.length ? results.map((r, i) => `
+    <article class="item">
+      <div class="card">${T.renderCard(r, "RESURRECTION TRACKER", r.seen)}</div>
+      <div class="meta"><span>${esc(r.age_days)} days old</span><a href="${gtLink(r)}">GeckoTerminal</a><span>${esc(r.mint.slice(0, 6))}…${esc(r.mint.slice(-4))}</span></div>
+      <div class="actions"><a href="${xLink(r)}">Post on X</a><button type="button" data-copy="${i}">Copy text</button>${DATA.cards ? `<a href="cards/${encodeURIComponent(r.mint)}.png" download="${esc((r.symbol || "card").replace(/[^A-Za-z0-9_-]/g, ""))}_card.png">Card PNG</a>` : ""}</div>
+    </article>`).join("") : `<p class="empty">Nothing came back today. The graveyard is quiet.</p>`;
+  $("grid").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-copy]");
+    if (!b) return;
+    try { await navigator.clipboard.writeText(shareText(results[+b.dataset.copy])); b.textContent = "Copied"; }
+    catch { b.textContent = "Copy failed"; }
+  });
+
+  const demo = new Map((DATA.demo || []).map((d) => [d.mint, d]));
+  $("mode").textContent = DATA.live ? "Data is fetched live from GeckoTerminal in your browser. A check takes about 10 seconds."
+    : "Preview: live lookups are blocked here, so the check uses saved data for the coins below. Pick one:";
+  if (!DATA.live) {
+    const seen = {};
+    for (const d of demo.values()) seen[d.symbol] = (seen[d.symbol] || 0) + 1;
+    $("chips").innerHTML = [...demo.values()].map((d) => `<button type="button" data-ca="${esc(d.mint)}">${esc(d.symbol || d.mint.slice(0, 6))}${seen[d.symbol] > 1 ? " · " + esc(d.mint.slice(0, 4)) : ""}</button>`).join("");
+    $("chips").addEventListener("click", (e) => { const b = e.target.closest("[data-ca]"); if (b) { $("ca").value = b.dataset.ca; check(b.dataset.ca); } });
+  }
+
+  const WHY = {
+    RESURRECTED: (r) => `Normal volume before: ${T.usd(r.baseline_usd)} a day. Now ${T.usd(r.volume_24h)} in 24h.`,
+    COMEBACK: (r) => `Weak before (${T.usd(r.baseline_usd)} a day), but not dead long enough to count as a resurrection. Now ${T.usd(r.volume_24h)} in 24h.`,
+    TWITCHING: (r) => `Dead before, ${T.usd(r.volume_24h)} in 24h now. Needs $10K volume and $5K liquidity to count as resurrected.`,
+    ALIVE: (r) => `Trading normally: ${T.usd(r.baseline_usd)} a day before, ${T.usd(r.volume_24h)} now.`,
+    COMA: (r) => `Volume dropped below a tenth of its 30-day high.`,
+    BURIED: (r) => `${T.usd(r.volume_24h)} in 24h. No pulse.`,
+    NEW: (r) => `Only ${r.age_days} days old. A coin needs to be 30 days old before it can come back.`,
+    UNKNOWN: () => `GeckoTerminal has no pools for this address.`,
+  };
+
+  async function check(ca) {
+    ca = ca.trim();
+    $("why").textContent = "";
+    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(ca)) { $("why").textContent = "That does not look like a Solana contract address."; return; }
+    $("result").innerHTML = "";
+    let snap = null, when = new Date(), note = "";
+    try {
+      if (DATA.live) snap = await T.fetchSnapshot(ca, (step) => { $("why").textContent = "Loading " + step + "…"; });
+      else if (!demo.has(ca)) { $("why").textContent = "In this preview only the coins below can be checked."; return; }
+    } catch (err) {
+      // Live-Abruf gescheitert (Limit, Netz, Browser blockiert): auf Daten des letzten Scans zurueckfallen
+      if (!demo.has(ca)) {
+        $("why").textContent = err.message === "RATE_LIMIT" ? "GeckoTerminal is rate limiting. Try again in a minute."
+          : "Live lookup failed (" + err.message + "). Only coins from the latest scan can be checked right now.";
+        return;
+      }
+      note = " (live lookup failed, showing data from the latest scan)";
+    }
+    if (!snap) { snap = T.snapshotFromJson(demo.get(ca)); when = new Date(demo.get(ca).as_of); }
+    const r = T.classify(snap);
+    $("result").innerHTML = T.renderCard(r, "RESURRECTION TRACKER", when);
+    $("why").textContent = (WHY[r.status] || (() => ""))(r) + (r.warnings.length ? " Warning: " + r.warnings.join("; ") + "." : "") + note;
+  }
+  $("form").addEventListener("submit", (e) => { e.preventDefault(); check($("ca").value); });
+  if (!DATA.live && demo.size) { const first = [...demo.keys()].find((k) => { const r = T.classify(T.snapshotFromJson(demo.get(k))); return r.status === "BURIED"; }) || [...demo.keys()][0]; $("ca").value = first; check(first); }
+}
+</script>
+</body>
+</html>
