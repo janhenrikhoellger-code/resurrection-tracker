@@ -8,8 +8,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: scan
@@ -19,9 +17,8 @@ jobs:
   scan:
     runs-on: ubuntu-24.04
     timeout-minutes: 100
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      coins: ${{ steps.check.outputs.coins }}
     steps:
       - uses: actions/checkout@v4
 
@@ -76,6 +73,26 @@ jobs:
         with:
           path: public
 
+  # eigener Job: scheitert nur das Veroeffentlichen, laesst er sich allein neu starten, ohne neuen Scan
+  deploy:
+    needs: scan
+    if: needs.scan.outputs.coins != '0'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy2.outputs.page_url || steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
-        if: steps.check.outputs.coins != '0'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Kurz warten und noch einmal versuchen
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 90
+
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
