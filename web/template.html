@@ -152,7 +152,8 @@ footer a{color:var(--mute)}
 
   const n = (s) => DATA.counts[s] || 0;
   $("stats").innerHTML = [
-    [DATA.scanned, "coins checked"], [n("RESURRECTED"), "resurrected"], [n("COMEBACK"), "comebacks"], [n("BURIED"), "still buried"],
+    [DATA.scanned, "coins checked"], [n("RESURRECTED"), "resurrected now"], [n("COMEBACK"), "comebacks now"],
+    [results.length, DATA.live ? "on the feed (14 days)" : "on the feed"],
   ].map(([v, l]) => `<div><strong>${esc(v)}</strong><span>${esc(l)}</span></div>`).join("");
   const fmt = (d) => d.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
   const from = DATA.from ? new Date(DATA.from) : asOf;
