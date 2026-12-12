@@ -1,5 +1,5 @@
-// Resurrection Tracker – Logik fuer den Browser. Portierung von classify.py/gecko.py/card.py.
-// Tage werden als ganze UTC-Tage seit 1970 gerechnet (dayNum).
+// Resurrection Tracker: browser port of the classification, data loading and card rendering.
+// Days are whole UTC days since 1970 (dayNum).
 (function (root) {
   "use strict";
 
@@ -152,7 +152,7 @@
     return r;
   }
 
-  // Snapshot aus dem JSON-Format von snapshot_to_json (Python) oder aus fetchSnapshot
+  // Snapshot from the stored JSON format or from fetchSnapshot
   function snapshotFromJson(d) {
     const daily = new Map();
     for (const [k, v] of Object.entries(d.daily || {})) daily.set(dayNum(k), +v);
@@ -161,7 +161,7 @@
              today: dayNum(d.as_of), pools: d.pools || [] };
   }
 
-  // --- Live-Abfrage im Browser (GeckoTerminal, kostenlos, ohne Key) -------------------------
+  // --- Live lookup in the browser (GeckoTerminal public API, no key) -----------------------
   const API = "https://api.geckoterminal.com/api/v2/networks/solana";
   const f = (x) => (x == null || x === "" ? null : +x);
   async function getJson(url) {
@@ -219,7 +219,7 @@
     return snapshotFromJson(snap);
   }
 
-  // --- Karte (wie card.py) ------------------------------------------------------------------
+  // --- Card --------------------------------------------------------------------------------
   const COLORS = { RESURRECTED: "#39ff88", COMEBACK: "#ffd23f", TWITCHING: "#c6ff4d", ALIVE: "#4fc3f7",
                    COMA: "#ff8a3d", BURIED: "#8a8f98", NEW: "#b388ff", UNKNOWN: "#8a8f98" };
   const HEADLINE = { RESURRECTED: "RESURRECTED", COMEBACK: "COMEBACK", TWITCHING: "IT'S TWITCHING", ALIVE: "STILL ALIVE",

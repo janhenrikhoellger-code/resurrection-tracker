@@ -7,6 +7,7 @@ Mit --preview: keine Live-Abrufe (in Claude-Vorschauen gesperrt), die Abfrage nu
 """
 import argparse
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -78,6 +79,8 @@ def build(out: Path, scan_dirs: list[Path], preview: bool, feed_dir: Path | None
     }
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     html = html.replace("/*TRACKER_JS*/", js).replace('"__DATA__"', payload)
+    if not preview:   # the search hint is only for the Claude preview
+        html = re.sub(r'<meta name="claude:search"[^>]*>\n?', "", html)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
     print(f"{out}: {len(feed)} im Feed, {sum(counts.values())} Coins im Scan, {len(muted)} stummgeschaltet, "

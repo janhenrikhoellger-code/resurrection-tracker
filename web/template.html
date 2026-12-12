@@ -133,7 +133,7 @@ h2{font-size:clamp(28px,3.4vw,40px)}
 footer{padding:28px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer a{color:var(--mute)}
 </style>
-<footer><div class="wrap">Data: <a href="https://www.geckoterminal.com">GeckoTerminal</a> · Updated every 3 hours · <a href="https://github.com/janhenrikhoellger-code/resurrection-tracker">Code on GitHub</a> · Not financial advice.</div></footer>
+<footer><div class="wrap">Data: <a href="https://www.geckoterminal.com">GeckoTerminal</a> · <span id="cadence">Updated regularly</span><span id="repoLink"></span> · Not financial advice.</div></footer>
 
 <script>/*TRACKER_JS*/</script>
 <script>
@@ -145,7 +145,7 @@ footer a{color:var(--mute)}
   const asOf = DATA.as_of ? new Date(DATA.as_of) : new Date();
   const ORDER = { RESURRECTED: 0, COMEBACK: 1, TWITCHING: 2 };
 
-  // neueste Tage zuerst, innerhalb eines Tages Auferstehungen vor Comebacks, dann nach Volumen
+  // newest days first; within a day resurrections before comebacks, then by volume
   const results = DATA.feed.map((d) => Object.assign(T.classify(T.snapshotFromJson(d)), { seen: new Date(d.as_of) }))
     .filter((r) => r.status in ORDER)
     .sort((a, b) => b.seen.toISOString().slice(0, 10).localeCompare(a.seen.toISOString().slice(0, 10)) || ORDER[a.status] - ORDER[b.status] || b.volume_24h - a.volume_24h);
@@ -167,7 +167,14 @@ footer a{color:var(--mute)}
     if (r.status === "TWITCHING") return `${t} is twitching after ${r.dead_streak_days} days dead. Not alive yet.`;
     return `${t}: ${r.status.toLowerCase()}.`;
   }
-  // live: Link zur Seite anhaengen (in der Vorschau gibt es keine oeffentliche Adresse)
+  $("cadence").textContent = DATA.live ? "Updated every 3 hours" : "Preview snapshot";
+  // footer: link to the repository this page is served from (owner.github.io/repo)
+  const gh = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+  if (gh) {
+    const repo = location.pathname.split("/").filter(Boolean)[0] || location.hostname;
+    $("repoLink").innerHTML = ` · <a href="https://github.com/${gh[1]}/${repo}">Code and data on GitHub</a>`;
+  }
+  // live: append the page link (the preview has no public address)
   const pageUrl = DATA.live && /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "";
   const fullText = (r) => shareText(r) + (pageUrl ? "\n\n" + pageUrl : "");
   const xLink = (r) => "https://x.com/intent/post?text=" + encodeURIComponent(fullText(r));
@@ -219,7 +226,7 @@ footer a{color:var(--mute)}
       if (DATA.live) snap = await T.fetchSnapshot(ca, (step) => { $("why").textContent = "Loading " + step + "…"; });
       else if (!demo.has(ca)) { $("why").textContent = "In this preview only the coins below can be checked."; return; }
     } catch (err) {
-      // Live-Abruf gescheitert (Limit, Netz, Browser blockiert): auf Daten des letzten Scans zurueckfallen
+      // live lookup failed (rate limit, network, blocked): fall back to the latest scan
       if (!demo.has(ca)) {
         $("why").textContent = err.message === "RATE_LIMIT" ? "GeckoTerminal is rate limiting. Try again in a minute."
           : "Live lookup failed (" + err.message + "). Only coins from the latest scan can be checked right now.";

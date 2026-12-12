@@ -1,0 +1,75 @@
+name: scan
+
+# Every 3 hours: scan the Solana trending pools, update the feed, rebuild the site, publish to GitHub Pages.
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    permissions:
+      contents: write
+    outputs:
+      ok: ${{ steps.run.outputs.ok }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.SOURCE_REPO }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          path: src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: run
+        run: SRC=src bash src/ci/run.sh
+      - uses: actions/configure-pages@v5
+        if: steps.run.outputs.ok == 'true'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.run.outputs.ok == 'true'
+        with:
+          path: public
+
+  deploy:
+    needs: scan
+    if: needs.scan.outputs.ok == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.d2.outputs.page_url || steps.d1.outputs.page_url }}
+    steps:
+      - id: d1
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.d1.outcome == 'failure'
+        run: sleep 90
+      - id: d2
+        if: steps.d1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+
+  next:
+    needs: [scan, deploy]
+    if: always() && github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    permissions:
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.SOURCE_REPO }}
+          token: ${{ secrets.SOURCE_TOKEN }}
+          sparse-checkout: ci
+      - run: bash ci/next.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

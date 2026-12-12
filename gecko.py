@@ -105,7 +105,7 @@ def build_snapshot(g: Gecko, mint: str, max_pools: int = 3, skip_young_days: int
     s = Snapshot(mint=mint, as_of=now)
     body = g.token_pools(mint)
     if not body or not body.get("data"):
-        s.notes.append("keine Pools bei GeckoTerminal gefunden")
+        s.notes.append("no pools found on GeckoTerminal")
         return s
     token_id = f"{NETWORK}_{mint}"
     for inc in body.get("included", []):
@@ -115,10 +115,10 @@ def build_snapshot(g: Gecko, mint: str, max_pools: int = 3, skip_young_days: int
     pools = [p for p in body["data"]
              if p.get("relationships", {}).get("base_token", {}).get("data", {}).get("id") == token_id]
     if not pools:
-        s.notes.append("Token ist in keinem Pool der Basis-Token")
+        s.notes.append("token is not the base token of any pool")
         return s
     if len(body["data"]) >= 20:
-        s.notes.append("Seite 1 mit 20 Pools voll, weitere Pools nicht ausgewertet")
+        s.notes.append("first page of 20 pools is full, further pools not checked")
 
     created = [_ts(p["attributes"].get("pool_created_at")) for p in pools]
     created = [c for c in created if c]
@@ -143,7 +143,7 @@ def build_snapshot(g: Gecko, mint: str, max_pools: int = 3, skip_young_days: int
     chosen = chosen[:max_pools]
     if skip_young_days is not None and s.created and (now - s.created).days < skip_young_days:
         chosen = []
-        s.notes.append(f"juenger als {skip_young_days} Tage, Tageshistorie nicht geladen")
+        s.notes.append(f"younger than {skip_young_days} days, daily history not loaded")
     for p in pools:
         a = p["attributes"]
         s.pools.append({"address": a["address"],
@@ -151,7 +151,7 @@ def build_snapshot(g: Gecko, mint: str, max_pools: int = 3, skip_young_days: int
                         "created": a.get("pool_created_at"), "vol24": _f(a.get("volume_usd", {}).get("h24")),
                         "reserve": _f(a.get("reserve_in_usd")), "loaded": a["address"] in chosen})
     if chosen and len(pools) > len(chosen):
-        s.notes.append(f"Tageshistorie aus {len(chosen)} von {len(pools)} Pools")
+        s.notes.append(f"daily history from {len(chosen)} of {len(pools)} pools")
     today = now.date()
     meta = {x["address"]: x for x in s.pools}
     for addr in chosen:
@@ -166,7 +166,7 @@ def build_snapshot(g: Gecko, mint: str, max_pools: int = 3, skip_young_days: int
                 continue
             s.daily[d] = s.daily.get(d, 0.0) + (_f(row[5]) or 0.0)
         if len(rows) >= 1000:
-            s.notes.append("Historie auf 1000 Tage gekappt")
+            s.notes.append("history capped at 1000 days")
     return s
 
 

@@ -1,13 +1,11 @@
 name: scan
 
-# Alle 3 Stunden: Solana-Trending-Pools scannen, Feed fortschreiben, Seite neu bauen und auf GitHub Pages stellen.
+# Every 3 hours: scan the Solana trending pools, update the feed, rebuild the site, publish to GitHub Pages.
+# The logic lives in ci/run.sh. ci/next.sh starts the next run if GitHub's schedule does not fire.
 on:
   schedule:
     - cron: "41 */3 * * *"
   workflow_dispatch:
-
-permissions:
-  contents: write
 
 concurrency:
   group: scan
@@ -17,82 +15,55 @@ jobs:
   scan:
     runs-on: ubuntu-24.04
     timeout-minutes: 100
+    permissions:
+      contents: write
     outputs:
-      coins: ${{ steps.check.outputs.coins }}
+      ok: ${{ steps.run.outputs.ok }}
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Tests
-        run: python -m unittest test_classify test_pipeline
-
-      - name: Scan (GeckoTerminal, ohne Key, ca. 5 Abrufe pro Minute)
-        # ein abgebrochener Scan zaehlt trotzdem: jeder Coin wird sofort gespeichert
-        continue-on-error: true
-        timeout-minutes: 80
-        run: python scan.py --out out trending --pages 3 --durations 24h,6h --min-pool-age 0 --skip-young 30
-
-      - name: Genug Daten?
-        id: check
-        run: |
-          n=$(ls out/raw/*.json 2>/dev/null | wc -l)
-          echo "coins=$n" >> "$GITHUB_OUTPUT"
-          echo "$n Coins gescannt"
-
-      - name: Feed fortschreiben
-        if: steps.check.outputs.coins != '0'
-        run: python update_feed.py data/feed out/raw --keep-days 14
-
-      - name: Seite und Karten bauen
-        if: steps.check.outputs.coins != '0'
-        run: |
-          sudo apt-get install -y --no-install-recommends librsvg2-bin fonts-inter > /dev/null
-          python site.py public/index.html out/raw --feed-dir data/feed --cards-dir public/cards
-          for f in public/cards/*.svg; do [ -e "$f" ] && rsvg-convert -w 1200 "$f" -o "${f%.svg}.png"; done
-          cp out/trending.md public/latest-scan.md 2>/dev/null || true
-
-      - name: Feed-Daten committen
-        if: steps.check.outputs.coins != '0'
-        run: |
-          git config user.name "resurrection-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
-          if ! git diff --cached --quiet; then
-            git commit -m "feed $(date -u '+%Y-%m-%d %H:%M') UTC"
-            git pull --rebase && git push
-          fi
-
+      - id: run
+        run: bash ci/run.sh
       - uses: actions/configure-pages@v5
-        if: steps.check.outputs.coins != '0'
-
+        if: steps.run.outputs.ok == 'true'
       - uses: actions/upload-pages-artifact@v3
-        if: steps.check.outputs.coins != '0'
+        if: steps.run.outputs.ok == 'true'
         with:
           path: public
 
-  # eigener Job: scheitert nur das Veroeffentlichen, laesst er sich allein neu starten, ohne neuen Scan
   deploy:
     needs: scan
-    if: needs.scan.outputs.coins != '0'
+    if: needs.scan.outputs.ok == 'true'
     runs-on: ubuntu-24.04
     permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy2.outputs.page_url || steps.deploy.outputs.page_url }}
+      url: ${{ steps.d2.outputs.page_url || steps.d1.outputs.page_url }}
     steps:
-      - id: deploy
+      - id: d1
         uses: actions/deploy-pages@v4
         continue-on-error: true
-
-      - name: Kurz warten und noch einmal versuchen
-        if: steps.deploy.outcome == 'failure'
+      - if: steps.d1.outcome == 'failure'
         run: sleep 90
-
-      - id: deploy2
-        if: steps.deploy.outcome == 'failure'
+      - id: d2
+        if: steps.d1.outcome == 'failure'
         uses: actions/deploy-pages@v4
+
+  next:
+    needs: [scan, deploy]
+    if: always() && github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    permissions:
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ci
+      - run: bash ci/next.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
