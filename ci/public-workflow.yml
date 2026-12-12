@@ -66,6 +66,7 @@ jobs:
     timeout-minutes: 200
     permissions:
       actions: write
+      contents: read
     steps:
       - name: Get code
         env:
