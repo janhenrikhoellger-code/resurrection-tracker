@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Resurrection Tracker</title>
+<title>Dead Coin Pulse: dead Solana memecoins that came back</title>
+<meta name="description" content="Every 3 hours: Solana memecoins that were dead for weeks and suddenly trade again. On-chain volume only. Receipts, not calls.">
+<meta property="og:title" content="Dead Coin Pulse">
+<meta property="og:description" content="dead coins. live pulse. Solana memecoins that were dead for weeks and trade again, every 3 hours.">
+<meta property="og:image" content="__SITE_URL__og.png">
+<meta property="og:url" content="__SITE_URL__">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@DeadCoinPulse">
+<meta name="twitter:image" content="__SITE_URL__og.png">
 <meta name="claude:search" content="A dark feed page that lists Solana memecoins which were dead for weeks and suddenly trade again, each shown as a shareable status card. Visitors scroll the feed of resurrections, comebacks and twitching coins, or paste a contract address to check whether a coin is alive, in a coma or buried. Looks like a night-time graveyard dashboard with large ticker cards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -33,7 +41,7 @@ header nav a{text-decoration:none;color:var(--mute)}
 header nav a:hover{color:var(--ink)}
 </style>
 <header>
-  <b>Resurrection Tracker</b>
+  <b>Dead Coin Pulse</b>
   <nav><a href="#feed">Feed</a><a href="#check">Check a coin</a><a href="#method">How it works</a></nav>
 </header>
 
@@ -180,11 +188,11 @@ footer a{color:var(--mute)}
   const xLink = (r) => "https://x.com/intent/post?text=" + encodeURIComponent(fullText(r));
   const gtLink = (r) => "https://www.geckoterminal.com/solana/tokens/" + encodeURIComponent(r.mint);
 
-  $("heroCard").innerHTML = results.length ? T.renderCard(results[0], "RESURRECTION TRACKER", results[0].seen) : "";
+  $("heroCard").innerHTML = results.length ? T.renderCard(results[0], "DEAD COIN PULSE", results[0].seen) : "";
   $("feedNote").textContent = results.length ? `${results.length} coins caught${DATA.live ? " in the last 14 days" : ""}${DATA.muted ? `, ${DATA.muted} left out by hand` : ""}. Newest first.` : "";
   $("grid").innerHTML = results.length ? results.map((r, i) => `
     <article class="item">
-      <div class="card">${T.renderCard(r, "RESURRECTION TRACKER", r.seen)}</div>
+      <div class="card">${T.renderCard(r, "DEAD COIN PULSE", r.seen)}</div>
       <div class="meta"><span>${esc(r.age_days)} days old</span><a href="${gtLink(r)}">GeckoTerminal</a><span>${esc(r.mint.slice(0, 6))}…${esc(r.mint.slice(-4))}</span></div>
       <div class="actions"><a href="${xLink(r)}">Post on X</a><button type="button" data-copy="${i}">Copy text</button>${DATA.cards ? `<a href="cards/${encodeURIComponent(r.mint)}.png" download="${esc((r.symbol || "card").replace(/[^A-Za-z0-9_-]/g, ""))}_card.png">Card PNG</a>` : ""}</div>
     </article>`).join("") : `<p class="empty">Nothing came back today. The graveyard is quiet.</p>`;
@@ -236,7 +244,7 @@ footer a{color:var(--mute)}
     }
     if (!snap) { snap = T.snapshotFromJson(demo.get(ca)); when = new Date(demo.get(ca).as_of); }
     const r = T.classify(snap);
-    $("result").innerHTML = T.renderCard(r, "RESURRECTION TRACKER", when);
+    $("result").innerHTML = T.renderCard(r, "DEAD COIN PULSE", when);
     $("why").textContent = (WHY[r.status] || (() => ""))(r) + (r.warnings.length ? " Warning: " + r.warnings.join("; ") + "." : "") + note;
   }
   $("form").addEventListener("submit", (e) => { e.preventDefault(); check($("ca").value); });

@@ -26,6 +26,7 @@ if [ "$n" -eq 0 ]; then out ok false; exit 0; fi
 python "$SRC/update_feed.py" data/feed out/raw --keep-days 14 >> "$LOG" 2>&1
 sudo apt-get install -y --no-install-recommends librsvg2-bin fonts-inter >> "$LOG" 2>&1
 python "$SRC/site.py" public/index.html out/raw --feed-dir data/feed --cards-dir public/cards >> "$LOG" 2>&1
+cp "$SRC/assets/og.png" public/og.png 2>/dev/null || true
 for f in public/cards/*.svg; do [ -e "$f" ] && rsvg-convert -w 1200 "$f" -o "${f%.svg}.png"; done
 echo "feed: $(ls data/feed/*.json 2>/dev/null | wc -l) coins"
 

@@ -1,6 +1,6 @@
-# Resurrection Tracker
+# Dead Coin Pulse
 
-Finds Solana memecoins that were dead for weeks and suddenly trade again, and turns each one into a shareable card.
+Finds Solana memecoins that were dead for weeks and suddenly trade again, and turns each one into a shareable card. On X: [@DeadCoinPulse](https://x.com/DeadCoinPulse). dead coins. live pulse.
 
 A GitHub Action scans the Solana trending pools on GeckoTerminal every 3 hours, classifies every coin and publishes the feed to GitHub Pages. No API key, no server, no paid service.
 

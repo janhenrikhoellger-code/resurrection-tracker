@@ -1,4 +1,4 @@
-// Resurrection Tracker: browser port of the classification, data loading and card rendering.
+// Dead Coin Pulse: browser port of the classification, data loading and card rendering.
 // Days are whole UTC days since 1970 (dayNum).
 (function (root) {
   "use strict";
@@ -246,7 +246,7 @@
     if (r.age_days != null) out.push(`age ${r.age_days} days`);
     return out.slice(0, 3);
   }
-  function renderCard(r, brand = "RESURRECTION TRACKER", when = new Date()) {
+  function renderCard(r, brand = "DEAD COIN PULSE", when = new Date()) {
     const c = COLORS[r.status] || "#8a8f98";
     const date = when.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });
     const ticker = "$" + (r.symbol || "?").toUpperCase().slice(0, 14);

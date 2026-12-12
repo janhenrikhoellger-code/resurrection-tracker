@@ -1,4 +1,4 @@
-# Resurrection Tracker – Anleitung (deutsch)
+# Dead Coin Pulse (früher Resurrection Tracker) – Anleitung (deutsch)
 
 Erkennt alte Solana-Memecoins, die nach einer Totphase plötzlich wieder gehandelt werden, und erzeugt dazu eine Share-Karte.
 Daten: kostenlose GeckoTerminal-API ohne Key (Quellenangabe auf jeder Karte).

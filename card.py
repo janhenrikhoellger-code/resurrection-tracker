@@ -47,7 +47,7 @@ def lines_for(r: Result) -> list[str]:
     return out[:3]
 
 
-def render_card(r: Result, brand: str = "RESURRECTION TRACKER", when_dt: datetime | None = None) -> str:
+def render_card(r: Result, brand: str = "DEAD COIN PULSE", when_dt: datetime | None = None) -> str:
     c = COLORS.get(r.status, "#8a8f98")
     when = (when_dt or datetime.now(timezone.utc)).strftime("%d %b %Y")
     ticker = "$" + (r.symbol or "?").upper()[:14]

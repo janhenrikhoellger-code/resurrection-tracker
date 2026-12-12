@@ -30,8 +30,11 @@ def _load(dirs: list[Path]) -> dict[str, dict]:
     return snaps
 
 
+SITE_URL = "https://janhenrikhoellger-code.github.io/resurrection-tracker/"
+
+
 def build(out: Path, scan_dirs: list[Path], preview: bool, feed_dir: Path | None = None,
-          muted_file: Path = HERE / "muted.json", cards_dir: Path | None = None) -> None:
+          muted_file: Path = HERE / "muted.json", cards_dir: Path | None = None, site_url: str = SITE_URL) -> None:
     """Baut die Seite.
 
     scan_dirs: letzter Scan (Zaehler, Datenstand, Daten fuer die Abfrage).
@@ -78,7 +81,7 @@ def build(out: Path, scan_dirs: list[Path], preview: bool, feed_dir: Path | None
         "demo": demo,
     }
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    html = html.replace("/*TRACKER_JS*/", js).replace('"__DATA__"', payload)
+    html = html.replace("/*TRACKER_JS*/", js).replace('"__DATA__"', payload).replace("__SITE_URL__", site_url)
     if not preview:   # the search hint is only for the Claude preview
         html = re.sub(r'<meta name="claude:search"[^>]*>\n?', "", html)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -93,7 +96,8 @@ if __name__ == "__main__":
     ap.add_argument("scan_dirs", nargs="+", help="Raw-Ordner des letzten Scans")
     ap.add_argument("--feed-dir", help="gesammelte Feed-Snapshots (update_feed.py)")
     ap.add_argument("--preview", action="store_true", help="Vorschau ohne Live-Abruf")
+    ap.add_argument("--site-url", default=SITE_URL, help="public address of the site, ending with /")
     ap.add_argument("--cards-dir", help="hier SVG-Karten fuer jeden Feed-Coin ablegen (Seite verlinkt cards/<mint>.png)")
     a = ap.parse_args()
     build(Path(a.out), [Path(x) for x in a.scan_dirs], a.preview, Path(a.feed_dir) if a.feed_dir else None,
-          cards_dir=Path(a.cards_dir) if a.cards_dir else None)
+          cards_dir=Path(a.cards_dir) if a.cards_dir else None, site_url=a.site_url)
