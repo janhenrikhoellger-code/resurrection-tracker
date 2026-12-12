@@ -31,8 +31,6 @@ echo "feed: $(ls data/feed/*.json 2>/dev/null | wc -l) coins"
 
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-# separate public repository: keep its README in step with the code
-if [ "$SRC" != "." ] && [ -f "$SRC/ci/PUBLIC_README.md" ]; then cp "$SRC/ci/PUBLIC_README.md" README.md; git add README.md; fi
 git add data
 if ! git diff --cached --quiet; then
   git commit -qm "feed $(date -u '+%Y-%m-%d %H:%M') UTC" && git pull -q --rebase && git push -q && echo "data committed"
