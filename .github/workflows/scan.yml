@@ -1,20 +1,21 @@
 name: scan
 
 # Every 3 hours: scan the Solana trending pools, update the feed, rebuild the site, publish to GitHub Pages.
-# The logic lives in ci/run.sh. ci/next.sh starts the next run if GitHub's schedule does not fire.
+# The logic lives in ci/run.sh. ci/next.sh starts the next run if no newer run exists after 3h20m
+# (GitHub's schedule is unreliable; a scheduled run that does fire takes over the chain).
 on:
   schedule:
     - cron: "41 */3 * * *"
   workflow_dispatch:
 
-concurrency:
-  group: scan
-  cancel-in-progress: false
-
 jobs:
   scan:
     runs-on: ubuntu-24.04
     timeout-minutes: 100
+    # Only the scan itself is serialized. The waiting "next" job must not block scheduled runs.
+    concurrency:
+      group: scan
+      cancel-in-progress: false
     permissions:
       contents: write
     outputs:
@@ -55,9 +56,9 @@ jobs:
 
   next:
     needs: [scan, deploy]
-    if: always() && github.event_name != 'schedule'
+    if: always()
     runs-on: ubuntu-24.04
-    timeout-minutes: 200
+    timeout-minutes: 240
     permissions:
       actions: write
       contents: read
