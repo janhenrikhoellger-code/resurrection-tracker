@@ -53,3 +53,11 @@ py site.py vorschau.html out/raw --feed-dir data/feed   Seite lokal bauen
 - Liquidität ist nur für heute bekannt, historische Auferstehungen werden ohne Liquiditätsprüfung gefunden.
 - Ob GeckoTerminal Coins abdeckt, die nie von der pump.fun-Kurve gekommen sind oder auf anderen Launchpads (z. B. Etchy) starten, zeigt erst der Test.
 - DexScreener wird bewusst nicht genutzt: dessen API-Bedingungen verbieten konkurrierende Produkte.
+
+## Telegram-Autopost einschalten
+
+Neue Funde (RESURRECTED, COMEBACK) gehen automatisch mit Karte in t.me/deadcoinpulse, sobald der Bot-Token hinterlegt ist:
+
+1. Den Bot (von @BotFather) im Kanal Dead Coin Pulse als Admin hinzufügen, Recht „Nachrichten posten“.
+2. Im Repo: Settings → Secrets and variables → Actions → New repository secret, Name `TELEGRAM_BOT_TOKEN`, Wert = Token von BotFather.
+3. Fertig. Ab dem nächsten Scan postet der Bot jeden neuen Fund genau einmal (höchstens 3 pro Lauf, nur Funde der letzten 6 Stunden). Welche Coins schon gepostet wurden, steht in `data/announced.json`. Coins in `muted.json` werden nie gepostet.

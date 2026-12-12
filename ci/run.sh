@@ -29,6 +29,8 @@ python "$SRC/site.py" public/index.html out/raw --feed-dir data/feed --cards-dir
 cp "$SRC/assets/og.png" public/og.png 2>/dev/null || true
 for f in public/cards/*.svg; do [ -e "$f" ] && rsvg-convert -w 1200 "$f" -o "${f%.svg}.png"; done
 echo "feed: $(ls data/feed/*.json 2>/dev/null | wc -l) coins"
+# new catches to the Telegram channel (does nothing without the TELEGRAM_BOT_TOKEN secret)
+python "$SRC/announce.py" data/feed public/cards --state data/announced.json 2>&1 | grep "^telegram:" || true
 
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
