@@ -1,6 +1,8 @@
 name: scan
 
 # Every 3 hours: scan the Solana trending pools, update the feed, rebuild the site, publish to GitHub Pages.
+# The tracker code comes from a separate repository (secrets SOURCE_REPO and SOURCE_TOKEN).
+# The logic lives in ci/run.sh. ci/next.sh starts the next run if GitHub's schedule does not fire.
 on:
   schedule:
     - cron: "41 */3 * * *"
@@ -20,11 +22,11 @@ jobs:
       ok: ${{ steps.run.outputs.ok }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ secrets.SOURCE_REPO }}
-          token: ${{ secrets.SOURCE_TOKEN }}
-          path: src
+      - name: Get code
+        env:
+          REPO: ${{ secrets.SOURCE_REPO }}
+          TOKEN: ${{ secrets.SOURCE_TOKEN }}
+        run: git clone -q --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" src > /dev/null 2>&1
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -65,11 +67,11 @@ jobs:
     permissions:
       actions: write
     steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ secrets.SOURCE_REPO }}
-          token: ${{ secrets.SOURCE_TOKEN }}
-          sparse-checkout: ci
-      - run: bash ci/next.sh
+      - name: Get code
+        env:
+          REPO: ${{ secrets.SOURCE_REPO }}
+          TOKEN: ${{ secrets.SOURCE_TOKEN }}
+        run: git clone -q --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" src > /dev/null 2>&1
+      - run: bash src/ci/next.sh
         env:
           GH_TOKEN: ${{ github.token }}
