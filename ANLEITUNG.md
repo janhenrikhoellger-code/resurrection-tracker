@@ -20,7 +20,7 @@ Warnhinweise: Volumen über 30x Liquidität (Wash-Trading möglich), weniger als
 
 ## Automatischer Betrieb (GitHub)
 
-`.github/workflows/scan.yml` läuft alle 3 Stunden (Minute 17) und lässt sich unter Actions → scan → "Run workflow" auch von Hand starten:
+`.github/workflows/scan.yml` läuft alle 3 Stunden (Minute 41 UTC) und lässt sich unter Actions → scan → "Run workflow" auch von Hand starten:
 
 1. Tests laufen.
 2. `scan.py trending` holt die Solana-Trending-Pools (24h und 6h, je 3 Seiten). Jeder Coin wird geprüft, auch alte Coins mit neuem Pool. Coins jünger als 30 Tage kosten nur einen Abruf.

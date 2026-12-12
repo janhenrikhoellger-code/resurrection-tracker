@@ -3,7 +3,7 @@ name: scan
 # Alle 3 Stunden: Solana-Trending-Pools scannen, Feed fortschreiben, Seite neu bauen und auf GitHub Pages stellen.
 on:
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "41 */3 * * *"
   workflow_dispatch:
 
 permissions:
