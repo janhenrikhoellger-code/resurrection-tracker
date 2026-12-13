@@ -30,7 +30,7 @@ def _load(dirs: list[Path]) -> dict[str, dict]:
     return snaps
 
 
-SITE_URL = "https://janhenrikhoellger-code.github.io/resurrection-tracker/"
+SITE_URL = "https://deadcoinpulse.com/"
 
 
 def build(out: Path, scan_dirs: list[Path], preview: bool, feed_dir: Path | None = None,

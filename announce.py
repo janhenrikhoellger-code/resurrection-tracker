@@ -23,7 +23,7 @@ from classify import classify
 from gecko import snapshot_from_json
 
 HERE = Path(__file__).resolve().parent
-SITE_URL = "https://janhenrikhoellger-code.github.io/resurrection-tracker/"
+SITE_URL = "https://deadcoinpulse.com/"
 ANNOUNCE = ("RESURRECTED", "COMEBACK")
 
 
