@@ -78,6 +78,9 @@ def build(out: Path, scan_dirs: list[Path], preview: bool, feed_dir: Path | None
         "scanned": sum(counts.values()),
         "counts": counts,
         "muted": len(muted),
+        "mute": {"mints": [k for k in muted if ":" not in k],
+                 "symbols": [k[7:] for k in muted if k.startswith("symbol:")],
+                 "names": [k[5:] for k in muted if k.startswith("name:")]},
         "feed": feed,
         "demo": demo,
     }
