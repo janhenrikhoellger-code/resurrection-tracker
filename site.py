@@ -14,6 +14,7 @@ from pathlib import Path
 
 from card import render_card
 from classify import classify
+from mute import is_muted
 from gecko import snapshot_from_json
 
 HERE = Path(__file__).resolve().parent
@@ -50,7 +51,7 @@ def build(out: Path, scan_dirs: list[Path], preview: bool, feed_dir: Path | None
         by_status.setdefault(r.status, []).append(d)
     feed_src = _load([feed_dir]) if feed_dir else scan
     feed = [d for d in feed_src.values()
-            if d["mint"] not in muted and classify(snapshot_from_json(d)).status in FEED_STATUSES]
+            if not is_muted(d, muted) and classify(snapshot_from_json(d)).status in FEED_STATUSES]
     # Daten fuer die Abfrage: in der Vorschau eine Auswahl, live alle Coins des letzten Scans (Rueckfall,
     # falls der Live-Abruf im Browser scheitert)
     if preview:

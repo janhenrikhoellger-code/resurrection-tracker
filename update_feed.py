@@ -18,6 +18,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from classify import classify
+from mute import is_muted
 from gecko import snapshot_from_json
 
 HERE = Path(__file__).resolve().parent
@@ -35,7 +36,7 @@ def update(feed_dir: Path, scan_dir: Path, keep_days: int = 14, muted_file: Path
     for f in sorted(scan_dir.glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
         r = classify(snapshot_from_json(d))
-        if r.status not in FEED_STATUSES or d["mint"] in muted:
+        if r.status not in FEED_STATUSES or is_muted(d, muted):
             continue
         target = feed_dir / f"{d['mint']}.json"
         if target.exists():
@@ -52,7 +53,7 @@ def update(feed_dir: Path, scan_dir: Path, keep_days: int = 14, muted_file: Path
     for f in sorted(feed_dir.glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
         as_of = datetime.fromisoformat(d["as_of"].replace("Z", "+00:00"))
-        if d["mint"] in muted or now - as_of > timedelta(days=keep_days):
+        if is_muted(d, muted) or now - as_of > timedelta(days=keep_days):
             f.unlink()
             removed.append(d.get("symbol") or d["mint"][:6])
     if lines:

@@ -7,7 +7,7 @@ SRC="${SRC:-.}"
 LOG="${RUNNER_TEMP:-/tmp}/tracker.log"
 out() { echo "$1=$2" >> "${GITHUB_OUTPUT:-/dev/null}"; }
 
-if ! (cd "$SRC" && python -m unittest -q test_classify test_pipeline) > "$LOG" 2>&1; then
+if ! (cd "$SRC" && python -m unittest -q test_classify test_pipeline test_mute) > "$LOG" 2>&1; then
   echo "tests failed"; out ok false; exit 1
 fi
 echo "tests passed"

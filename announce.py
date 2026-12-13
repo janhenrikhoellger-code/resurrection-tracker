@@ -20,6 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from classify import classify
+from mute import is_muted
 from gecko import snapshot_from_json
 
 HERE = Path(__file__).resolve().parent
@@ -83,7 +84,7 @@ def pending(feed_dir: Path, state: dict, muted: dict, now: datetime, max_age: ti
     out = []
     for f in sorted(feed_dir.glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
-        if d["mint"] in state or d["mint"] in muted:
+        if d["mint"] in state or is_muted(d, muted):
             continue
         as_of = datetime.fromisoformat(d["as_of"].replace("Z", "+00:00"))
         if now - as_of > max_age:
